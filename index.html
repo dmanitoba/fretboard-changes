@@ -704,7 +704,7 @@ var STRINGSETS=[[3,4,5],[2,3,4],[1,2,3],[0,1,2]];
 
 /* ---------------- state ---------------- */
 var S={
-  keyRoot:9, scaleId:'aeolian', tuningId:'std', dropTune:false, flats:false,
+  keyRoot:9, scaleId:'aeolian', tuningId:'std', dropTune:false, flats:true, flatsV:1,
   sys:'caged', pent:false, arpMode:'arp', pos:0, above:false, below:false, view:'15',
   whole:true, labels:'interval', hl:'current', guide:false, rootHL:false, flip:false,
   feel:'quarter', drone:'off', droneVol:0.65, inst:'acoustic', btone:'finger', kit:'acoustic',
@@ -764,10 +764,6 @@ function cssVar(v){ return getComputedStyle(document.documentElement).getPropert
 function keyName(){ return nm(S.keyRoot)+' '+SHORT[S.scaleId]; }
 function stringLabel(s){ var l=nm(tun()[s]); return s===5?l.toLowerCase():l; }
 function noteList(c){ return chTones(c).map(function(p){ return nm(p); }).join(' '); }
-function autoFlats(){
-  var flatMaj={5:1,10:1,3:1,8:1,1:1,6:1}, flatMin={2:1,7:1,0:1,5:1,10:1,3:1};
-  return !!(sc().min?flatMin[S.keyRoot]:flatMaj[S.keyRoot]);
-}
 
 /* ---------------- positions ---------------- */
 function pentSet(){
@@ -2496,7 +2492,7 @@ function boardClick(e){
 }
 
 /* ---------------- persistence ---------------- */
-var SAVE_KEYS=['keyRoot','scaleId','tuningId','dropTune','flats','sys','pent','arpMode','pos','above','below','view',
+var SAVE_KEYS=['keyRoot','scaleId','tuningId','dropTune','flats','flatsV','sys','pent','arpMode','pos','above','below','view',
   'whole','labels','hl','guide','rootHL','flip','palType','prog','bpm','loop','vol','feel','drone','droneVol',
   'inst','btone','kit','drums','bass','swing','countIn','fills','drop','voicing','transKey','strings',
   'triads','volChords','volBass','volDrums','focus','meter','click','ramp','chordScale'];
@@ -2522,6 +2518,9 @@ function applySnapshot(o){
   if(S.sys==='box'){ S.sys='caged'; S.pent=true; }
   if(['neck','caged','nps','arp','path','guide'].indexOf(S.sys)<0) S.sys='caged';
   if(isArpSys(S.sys)) S.arpMode=S.sys;
+  /* flats used to be re-picked from the key on every key change, so a saved
+     false was never a choice; from flatsV 1 it is the user's own setting */
+  if(!o.flatsV){ S.flats=true; S.flatsV=1; }
   if(OLD_DROPS[S.tuningId]){ S.tuningId=OLD_DROPS[S.tuningId]; S.dropTune=true; }
   if(!TUNINGS[S.tuningId]) S.tuningId='std';
 }
@@ -2668,7 +2667,6 @@ function wire(){
       d=pc(S.keyRoot-old);
       S.prog.forEach(function(ch){ ch.r=pc(ch.r+d); });
     }
-    S.flats=autoFlats(); $('flats').checked=S.flats;
     repos(c); renderAll(); if(S.playing) startDrone();
   });
   $('transKey').addEventListener('change',function(){ S.transKey=this.checked; });
@@ -2893,7 +2891,6 @@ else {
   }catch(e){}
 }
 if(!booted&&!restored){
-  S.flats=autoFlats();
   if(window.matchMedia&&window.matchMedia('(max-width:640px)').matches) S.view='fit';
 }
 initSelects();

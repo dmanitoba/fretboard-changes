@@ -180,6 +180,39 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px
 .seg [data-tip]:first-child:hover::after,.seg [data-tip]:first-child:focus-visible::after{left:0;transform:none}
 .seg [data-tip]:last-child:hover::after,.seg [data-tip]:last-child:focus-visible::after{left:auto;right:0;transform:none}
 .optnote{flex:1 1 100%;font-size:11.5px;color:var(--faint);margin:2px 0 0;line-height:1.45}
+.strum{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.sphead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.spsum{font-family:var(--mono);font-size:12px;color:var(--ink);letter-spacing:.04em;background:#151820;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;white-space:pre;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.spnow{display:inline-flex;align-items:center;gap:7px;font-family:var(--disp);font-size:16px;letter-spacing:.03em;min-width:96px}
+.spnow svg{width:24px;height:24px;display:block}
+.spnow .spc{color:var(--accent)}
+.sped{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.sprow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.spgrid{display:flex;flex-direction:column;gap:8px;container-type:inline-size}
+.spbarlbl{margin:0 0 -4px}
+.spbar{display:grid;grid-template-columns:repeat(var(--b),minmax(0,1fr));gap:9px}
+.spbg{display:grid;grid-template-columns:repeat(var(--d),minmax(0,1fr));gap:3px}
+.spcnt{text-align:center;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.spcnt.beat{color:var(--dim);font-weight:600}
+.spcnt.sub{font-size:10px;opacity:.8}
+.sstep{position:relative;height:48px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#151820;border:1px solid var(--line2);border-radius:7px;color:var(--dim)}
+.sstep.beat{background:#191d26}
+.sstep svg{width:24px;height:24px;max-width:82%;display:block}
+.sstep .ghost{opacity:.17;display:flex}
+.sstep.on{background:#14343b;border-color:#2b6c78;color:var(--accent)}
+.sstep.on.up{background:#272040;border-color:#5b4a96;color:var(--c3)}
+.sstep.mute{background:#3a2a18;border-color:#8a5a26;color:var(--warn)}
+.sstep.stop{background:#341b20;border-color:#9b3b4a;color:var(--c4)}
+.sstep.acc::before{content:">";position:absolute;top:1px;left:4px;font:600 11px var(--mono);color:var(--c2)}
+.sstep.flip::after,.sstep.stop::after,.sstep.tie::after{position:absolute;bottom:1px;left:0;right:0;text-align:center;font:9px/1.2 var(--mono)}
+.sstep.flip::after{content:"flip";color:var(--faint)}
+.sstep.stop::after{content:"stop";color:var(--c4)}
+.sstep.tie{border-style:dashed;border-color:#5b4a96}
+.sstep.tie::after{content:"tied";color:var(--c3)}
+.sstep.now{box-shadow:0 0 0 2px var(--ink),0 0 16px -4px var(--accent)}
+.sptxt{font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:var(--ink);background:var(--panel3);border:1px solid var(--line2);border-radius:7px;padding:6px 9px;min-height:32px;width:100%}
+.spnote.err{color:var(--warn)}
+@container (max-width:520px){ .spbar.g16{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .foot{color:var(--faint);font-size:11.5px;text-align:center;margin:0}
 .foot b{color:var(--dim);font-weight:500}
 
@@ -303,6 +336,49 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px
         <button id="del" class="danger">Remove</button>
         <div class="spacer"></div>
         <button id="clear" class="danger">Clear all</button>
+      </div>
+
+      <div class="strum" id="strumBox">
+        <div class="sphead">
+          <span class="eyebrow">Strum</span>
+          <label class="chk" data-tip="The band's guitar plays your pattern instead of the Feel setting (it is the Feel menu's My strum pattern).&#10;Picking a Style keeps your pattern - untick to get the style's own feel back."><input type="checkbox" id="spOn"> Band plays my pattern</label>
+          <code class="spsum" id="spSum"></code>
+          <span class="spnow" id="spNow" aria-live="off" hidden></span>
+          <div class="spacer"></div>
+          <button id="spEdit" aria-expanded="false" aria-controls="spEd">Edit pattern</button>
+        </div>
+        <div class="sped" id="spEd" hidden>
+          <div class="sprow">
+            <select id="spPreset" aria-label="Strum pattern" style="max-width:290px"></select>
+            <div class="seg" id="spBars" role="group" aria-label="Pattern length"><button data-v="1" aria-pressed="true">1 bar</button><button data-v="2" aria-pressed="false">2 bars</button></div>
+            <div class="seg" id="spDiv" role="group" aria-label="Grid">
+              <button data-v="2" aria-pressed="true" data-tip="Two steps a beat: 1 &amp; 2 &amp; ...&#10;The hand goes down on the beat and up on the &amp;.">8ths</button>
+              <button data-v="4" aria-pressed="false" data-tip="Four steps a beat: 1 e &amp; a ...&#10;The hand goes down on 1 and &amp;, up on e and a.">16ths</button>
+            </div>
+            <button id="spClear">Clear</button>
+          </div>
+          <div class="spgrid" id="spGrid"></div>
+          <div class="sprow">
+            <span class="eyebrow">A click on a step</span>
+            <div class="seg" id="spTool" role="group" aria-label="What a click on a step does">
+              <button data-v="strum" aria-pressed="true" data-tip="Strum here, or take the strum away.&#10;Down or up comes from where the step sits, like a hand that never stops moving.">Strum on / off</button>
+              <button data-v="acc" aria-pressed="false" data-tip="Hit this strum harder.">Accent</button>
+              <button data-v="mute" aria-pressed="false" data-tip="A muted chuck: the strings are damped by the fretting hand, so it is a percussive click with no notes.">Mute (x)</button>
+              <button data-v="flip" aria-pressed="false" data-tip="Play this strum against the hand motion: a down where an up would fall, or the other way round.">Flip</button>
+              <button data-v="stop" aria-pressed="false" data-tip="A rest: cut the sound here.&#10;An empty step lets the chord ring on; a stop silences it.">Stop (rest)</button>
+            </div>
+          </div>
+          <input type="text" id="spTxt" class="sptxt" aria-label="Pattern as text" spellcheck="false" autocomplete="off">
+          <p class="note spnote" id="spNote"></p>
+          <div class="sprow">
+            <div class="seg" id="spMode" role="group" aria-label="Who plays the pattern">
+              <button data-v="hear" aria-pressed="true" data-tip="The band's guitar strums your pattern over the chords.&#10;Learn how it should sound, or solo over it.">Hear it</button>
+              <button data-v="along" aria-pressed="false" data-tip="The band's guitar goes quiet - you strum.&#10;Bass and drums keep time; the grid and the arrow above show each strum as it comes.">Play along</button>
+            </div>
+            <label class="chk" data-tip="A strum on the last off-beat of a bar, with nothing on the next 1, is tied over the bar line - a push.&#10;Ticked, it plays the next bar's chord early, the usual way a push is played."><input type="checkbox" id="spPush" checked> Pushes play the next chord</label>
+            <label class="chk" id="spTickWrap" hidden><input type="checkbox" id="spTick" checked> Tick on my strums</label>
+          </div>
+        </div>
       </div>
 
       <div class="palette">
@@ -573,6 +649,7 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px
               <option value="offbeat">Offbeats only - skank</option>
               <option value="boogie">Boogie riff - the shuffle figure</option>
               <option value="stabs">Stabs - short syncopated hits</option>
+              <option value="mine">My strum pattern - edit it under Progression</option>
             </select>
           </div>
           <div class="optrow"><span class="eyebrow">Swing</span><input type="range" id="swing" min="0" max="100" step="1" value="0" style="width:120px;accent-color:var(--accent)" aria-label="Swing amount"><output id="swingOut" style="font-family:var(--mono);font-size:11px;color:var(--faint)">straight</output></div>
@@ -742,7 +819,8 @@ var S={
   palType:'sev',
   prog:[{r:9,q:'m',b:2},{r:4,q:'m',b:2},{r:5,q:'maj7',b:2},{r:2,q:'m',b:2}],
   cur:0, sel:0, pass:0, bpm:84, loop:true, vol:0.7, playing:false,
-  focus:'off', meter:4, click:false, ramp:'off', chordScale:'off', spell:'auto', pins:[], loops:0, t0:0
+  focus:'off', meter:4, click:false, ramp:'off', chordScale:'off', spell:'auto',
+  strum:'D> - D U - U D U', strumDiv:2, strumMode:'hear', strumPush:true, strumTick:true, strumPrevFeel:'quarter', pins:[], loops:0, t0:0
 };
 var PLAYICON={play:'<svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>',stop:'<svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="1" width="9" height="10" fill="currentColor"/></svg>'};
 var SYSNOTE={
@@ -1999,6 +2077,268 @@ function hitDur(spb){
   return spb*4*0.97;
 }
 function setWet(){ if(wetNode) wetNode.gain.value=(S.feel==='pad'||S.feel==='half')?0.14:0.06; }
+
+/* ---------------- strum pattern ---------------- */
+/* One pattern for the whole progression, on an 8th or 16th grid, one or two bars long.
+   A step: k '-' miss (the hand moves but doesn't hit), 's' strum, 'x' muted chuck, 'o' stop
+   (cut the sound); acc = accent; flip = against the hand motion. The hand motion: even
+   steps are down on both grids (the beat on 8ths; 1 and & on 16ths). S.strum keeps it as text. */
+var SP={steps:[],bars:1,tool:'strum',open:false,now:-1};
+var SP_DEFAULT='D> - D U - U D U';
+var SP_PRESETS=[
+  ['All downs - quarter notes','D - D - D - D -',2],
+  ['Straight eighths','D U D U D U D U',2],
+  ['Old Faithful (D DU UDU)','D> - D U - U D U',2],
+  ['Folk / campfire','D> - D U D - D U',2],
+  ['Rock push (anticipate beat 1)','D> - D U - U - U',2],
+  ['Reggae / ska offbeats','- U - U - U - U',2],
+  ['Chuck on 2 and 4','D U x U D U x U',2],
+  ['Two bars: Old Faithful, then a push','D> - D U - U D U D> - D U - U - U',2],
+  ['Your Em / D sheet (push into bar 2)','D - D - D - D U - U D - D - D -',2],
+  ['16ths: gallop (1, &, a)','D - D U D - D U D - D U D - D U',4],
+  ['16ths: funk with chucks','D> - - U x - D U - U D - x - D U',4],
+  ['Your tab: three downs, then D D U on 4','D - - - D - - - D - - - D D U -',4],
+  ['Your tab ending: stop on 3','D - - - D - D - . - - - D D U -',4]
+];
+var SPI={
+  D:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M9 21l11 13 11-13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  U:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35V11" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M9 19L20 6l11 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10l20 20M30 10L10 30" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
+  o:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="15" width="24" height="10" rx="2" fill="currentColor"/></svg>'
+};
+function spN(d){ return S.meter*(d||S.strumDiv); }
+function spBlank(){ return {k:'-',acc:false,flip:false}; }
+function spDir(st,i){ var d=(i%2===0)?'D':'U'; return st.flip?(d==='D'?'U':'D'):d; }
+function spCount(j){ var d=S.strumDiv, s=j%d; return s?(d===2?'&':['','e','&','a'][s]):String(Math.floor(j/d)+1); }
+function spText(steps,div){
+  steps=steps||SP.steps; div=div||S.strumDiv;
+  var N=spN(div);
+  return steps.map(function(st,i){
+    var j=i%N, tk=st.k==='-'?'-':st.k==='o'?'.':(st.k==='x'?'x':spDir(st,i))+(st.acc?'>':'');
+    return (i&&j===0?'| ':(div===4&&j&&j%4===0?' ':''))+tk;
+  }).join(' ');
+}
+function spParse(t){
+  var tok=String(t||'').trim().toUpperCase().split(/\s+/).filter(function(x){ return x&&x!=='|'; }), out=[], i, m, c, st;
+  if(!tok.length) return {err:'Nothing to read.'};
+  for(i=0;i<tok.length;i++){
+    m=/^([DUX.-])(>?)$/.exec(tok[i]);
+    if(!m) return {err:'Step '+(i+1)+' ("'+esc(tok[i])+'") is not D, U, x, . or -.'};
+    c=m[1]; st={k:'-',acc:!!m[2],flip:false};
+    if(c==='X') st.k='x';
+    else if(c==='.'){ st.k='o'; st.acc=false; }
+    else if(c==='D'||c==='U'){ st.k='s'; st.flip=(c!==((i%2===0)?'D':'U')); }
+    else st.acc=false;
+    out.push(st);
+  }
+  return {steps:out};
+}
+/* cut or pad every bar from oldN steps to newN */
+function spResize(steps,oldN,newN){
+  var bars=Math.max(1,Math.min(2,Math.round(steps.length/oldN))), out=[], b, j, st;
+  for(b=0;b<bars;b++) for(j=0;j<newN;j++){ st=(j<oldN)?steps[b*oldN+j]:null; out.push(st?{k:st.k,acc:st.acc,flip:st.flip}:spBlank()); }
+  return out;
+}
+/* a pattern written in any meter, fitted to this one's bar length */
+function spFit(text,div){
+  var p=spParse(text), N, n, old=0;
+  if(p.err) return null;
+  N=spN(div); n=p.steps.length;
+  if(n===N||n===2*N) return p.steps;
+  [6,3,4].forEach(function(m){ var o=m*div; if(n===o||n===2*o) old=o; });
+  return spResize(p.steps,old||n,N);
+}
+function spUse(steps){ SP.steps=steps; SP.bars=Math.max(1,Math.round(steps.length/spN())); }
+function spLoad(text,div){
+  div=(div===4)?4:2;
+  var st=spFit(text,div);
+  if(!st){ div=2; st=spFit(SP_DEFAULT,2); }
+  S.strumDiv=div; spUse(st); S.strum=spText();
+}
+/* type a pattern: keep the grid if the count fits it, else try the other grid */
+function spFromInput(t){
+  var p=spParse(t), n, other=(S.strumDiv===2)?4:2, d, fits=function(x){ return n===spN(x)||n===2*spN(x); };
+  if(p.err) return p.err;
+  n=p.steps.length;
+  d=fits(S.strumDiv)?S.strumDiv:(fits(other)?other:0);
+  if(!d) return 'Needs '+spN(2)+' steps a bar on the 8th grid or '+spN(4)+' on the 16th grid, one or two bars - this has '+n+'.';
+  S.strumDiv=d; spUse(p.steps);
+  return '';
+}
+/* switch grids keeping each strum's direction; 16ths on an "e" or "a" have no 8th to go to */
+function spSetDiv(d){
+  if(d===S.strumDiv) return 0;
+  var f=d/S.strumDiv, out=[], lost=0, i;
+  for(i=0;i<SP.steps.length*f;i++) out.push(spBlank());
+  SP.steps.forEach(function(st,i){
+    var ni=i*f, c;
+    if(ni!==Math.floor(ni)){ if(st.k!=='-') lost++; return; }
+    c={k:st.k,acc:st.acc,flip:st.flip};
+    if(c.k==='s') c.flip=spDir(st,i)!==((ni%2===0)?'D':'U');
+    out[ni]=c;
+  });
+  S.strumDiv=d; spUse(out);
+  return lost;
+}
+/* a strum in the last beat whose sound carries over the bar line: a push */
+function spPushAt(i){
+  var N=spN(), d=S.strumDiv, n=SP.steps.length, j=i%N, st=SP.steps[i], k, kk;
+  if(!st||st.k!=='s'||j%d===0||j<N-d) return false;
+  for(k=i+1;k<=i+N;k++){ kk=k%n; if(SP.steps[kk].k!=='-') return false; if(kk%N===0) return true; }
+  return false;
+}
+function spTiedAt(i){
+  var n=SP.steps.length, p, c=0;
+  if(i%spN()!==0||SP.steps[i].k!=='-') return false;
+  p=(i-1+n)%n;
+  while(SP.steps[p].k==='-'&&c<S.strumDiv){ p=(p-1+n)%n; c++; }
+  return spPushAt(p);
+}
+/* how many steps a strum rings: up to the next strum, chuck or stop */
+function spRing(i){ var n=SP.steps.length, k=1; while(k<n&&SP.steps[(i+k)%n].k==='-') k++; return k; }
+function chuck(t,gs){
+  noiseHit(t,0.05,0.2*gs,'bandpass',1700,1.1,chordGain);
+  noiseHit(t,0.025,0.09*gs,'highpass',3600,0,chordGain);
+}
+/* one bar of the pattern; nc is the chord a push plays (the next bar's) */
+function scheduleStrum(c,nc,t0,spb,barIdx){
+  var N=spN(), d=S.strumDiv, pb=barIdx%SP.bars, a16=groove16(), half=Math.floor(S.meter/2),
+      along=(S.strumMode==='along'), j, i, st, at, gs, ch, down;
+  for(j=0;j<N;j++){
+    i=pb*N+j; st=SP.steps[i];
+    if(!st) continue;
+    at=t0+swing16(swingOff(j/d,S.swing),a16)*spb;
+    ch=(S.strumPush&&spPushAt(i))?nc:c;
+    sch.sq.push({t:at,i:i,st:st,c:ch});
+    if(st.k==='-'||st.k==='o') continue;
+    if(along){ if(S.strumTick) tone(at,0.03,st.acc?0.3:0.18,'square',st.acc?2300:1900,st.acc?1900:1600); continue; }
+    at+=(Math.random()-0.5)*0.008;
+    gs=(j===0?1:(j%d===0?0.78:0.58))*(st.acc?1.35:1);
+    if(st.k==='x'){ chuck(at,gs); continue; }
+    down=spDir(st,i)==='D';
+    strum(ch,at,spRing(i)*spb/d*0.96,gs,down&&j%d===0&&(j/d===0||j/d===half),down?1:-1);
+  }
+}
+function spShowNow(e){
+  var st=e.st, d=spDir(st,e.i), ic, col;
+  SP.now=e.i; spMark();
+  if(st.k==='s'){ ic=SPI[d]; col=(d==='D')?'var(--accent)':'var(--c3)'; }
+  else if(st.k==='x'){ ic=SPI.x; col='var(--warn)'; }
+  else if(st.k==='o'){ ic=SPI.o; col='var(--c4)'; }
+  else { ic=SPI[d]; col='var(--line2)'; }
+  $('spNow').innerHTML='<span style="color:'+col+'">'+ic+'</span><span>'+spCount(e.i%spN())+'</span><span class="spc">'+esc(chName(e.c))+'</span>';
+}
+function spMark(){
+  var old=$('spGrid').querySelector('.sstep.now'), el;
+  if(old) old.classList.remove('now');
+  if(SP.now<0) return;
+  el=$('spGrid').querySelector('.sstep[data-i="'+SP.now+'"]');
+  if(el) el.classList.add('now');
+}
+function spNowVis(){
+  $('spNow').hidden=!(S.playing&&S.feel==='mine');
+  if(!S.playing){ SP.now=-1; spMark(); $('spNow').innerHTML=''; }
+}
+function spNoteText(){
+  return 'Or type it: <b>D</b> down, <b>U</b> up, <b>-</b> miss (the hand keeps moving), <b>x</b> muted chuck, <b>.</b> stop, <b>&gt;</b> after a strum for an accent (D&gt;). '+spN()+' steps a bar'+(S.meter!==4?' in '+(S.meter===6?'6/8':'3/4'):'')+'; a <b>|</b> between bars is optional.';
+}
+function spSetNote(msg,err){ $('spNote').classList.toggle('err',!!err); $('spNote').innerHTML=msg||spNoteText(); }
+function spRender(){
+  var N=spN(), dv=S.strumDiv, h='', b, bt, s, j, i, st, d, cls, ic, tied, say, cur, hit;
+  $('spOn').checked=(S.feel==='mine');
+  $('spSum').textContent=spText();
+  $('spEd').hidden=!SP.open;
+  $('spEdit').textContent=SP.open?'Done':'Edit pattern';
+  $('spEdit').setAttribute('aria-expanded',SP.open?'true':'false');
+  syncSeg('spBars',String(SP.bars)); syncSeg('spDiv',String(dv)); syncSeg('spMode',S.strumMode); syncSeg('spTool',SP.tool);
+  $('spPush').checked=!!S.strumPush; $('spTick').checked=!!S.strumTick;
+  $('spTickWrap').hidden=(S.strumMode!=='along');
+  spNowVis();
+  if(!SP.open) return;
+  for(b=0;b<SP.bars;b++){
+    if(SP.bars>1) h+='<p class="eyebrow spbarlbl">Bar '+(b+1)+'</p>';
+    h+='<div class="spbar'+(dv===4?' g16':'')+'" style="--b:'+S.meter+'">';
+    for(bt=0;bt<S.meter;bt++){
+      h+='<div class="spbg" style="--d:'+dv+'">';
+      for(s=0;s<dv;s++) h+='<div class="spcnt'+(s===0?' beat':(dv===4&&s!==2?' sub':''))+'">'+spCount(bt*dv+s)+'</div>';
+      for(s=0;s<dv;s++){
+        j=bt*dv+s; i=b*N+j; st=SP.steps[i]; d=spDir(st,i);
+        cls='sstep'+(s?'':' beat');
+        if(st.k==='s'){ cls+=' on'+(d==='U'?' up':''); ic=SPI[d]; }
+        else if(st.k==='x'){ cls+=' mute'; ic=SPI.x; }
+        else if(st.k==='o'){ cls+=' stop'; ic=SPI.o; }
+        else ic='<span class="ghost">'+SPI[d]+'</span>';
+        if(st.acc&&(st.k==='s'||st.k==='x')) cls+=' acc';
+        if(st.flip&&st.k==='s') cls+=' flip';
+        tied=spTiedAt(i);
+        if(tied) cls+=' tie';
+        if(i===SP.now) cls+=' now';
+        say=(st.k==='s'?(d==='D'?'down':'up'):st.k==='x'?'muted chuck':st.k==='o'?'stop - cut the sound':(tied?'tied - hold the last strum':'miss'))+(st.acc&&(st.k==='s'||st.k==='x')?', accented':'');
+        h+='<button class="'+cls+'" data-i="'+i+'" aria-label="Bar '+(b+1)+' count '+spCount(j)+': '+say+'">'+ic+'</button>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  }
+  $('spGrid').innerHTML=h;
+  if(document.activeElement!==$('spTxt')) $('spTxt').value=spText();
+  cur=spText();
+  hit=-1;
+  SP_PRESETS.forEach(function(p,k){ if(hit<0&&p[2]===dv){ var f=spFit(p[1],p[2]); if(f&&spText(f,p[2])===cur) hit=k; } });
+  $('spPreset').value=String(hit);
+}
+/* an edit: save it, and turn the pattern on unless told not to */
+function spChanged(enable){
+  S.strum=spText();
+  if(enable&&S.feel!=='mine'){ S.strumPrevFeel=S.feel; S.feel='mine'; $('feel').value='mine'; setWet(); }
+  spRender(); markDirty();
+}
+function spWire(){
+  $('spPreset').innerHTML=SP_PRESETS.map(function(p,k){ return '<option value="'+k+'">'+esc(p[0])+'</option>'; }).join('')+'<option value="-1" disabled>Your pattern</option>';
+  $('spEdit').addEventListener('click',function(){ SP.open=!SP.open; spRender(); if(SP.open) spSetNote(); });
+  $('spOn').addEventListener('change',function(){
+    if(this.checked){ if(S.feel!=='mine'){ S.strumPrevFeel=S.feel; S.feel='mine'; } }
+    else S.feel=(S.strumPrevFeel&&S.strumPrevFeel!=='mine')?S.strumPrevFeel:'eighth';
+    $('feel').value=S.feel; setWet(); spRender(); markDirty();
+  });
+  $('spPreset').addEventListener('change',function(){
+    var p=SP_PRESETS[+this.value]; if(!p) return;
+    spLoad(p[1],p[2]); spSetNote(); spChanged(true);
+  });
+  $('spBars').addEventListener('click',function(e){
+    var b=e.target.closest('button'), n; if(!b) return;
+    n=+b.dataset.v; if(n===SP.bars) return;
+    spUse(n===2?SP.steps.concat(SP.steps.map(function(x){ return {k:x.k,acc:x.acc,flip:x.flip}; })):SP.steps.slice(0,spN()));
+    spChanged(false);
+  });
+  $('spDiv').addEventListener('click',function(e){
+    var b=e.target.closest('button'), lost; if(!b) return;
+    lost=spSetDiv(+b.dataset.v);
+    spChanged(false);
+    spSetNote(lost?lost+' strum'+(lost>1?'s':'')+' on an "e" or "a" had no place on the 8th grid and '+(lost>1?'were':'was')+' dropped.':'');
+  });
+  $('spClear').addEventListener('click',function(){ var n=SP.steps.length, a=[], i; for(i=0;i<n;i++) a.push(spBlank()); spUse(a); spChanged(false); });
+  $('spTool').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; SP.tool=b.dataset.v; syncSeg('spTool',SP.tool); });
+  $('spGrid').addEventListener('click',function(e){
+    var b=e.target.closest('.sstep'), st; if(!b) return;
+    st=SP.steps[+b.dataset.i]; if(!st) return;
+    if(SP.tool==='strum'){ st.k=(st.k==='s')?'-':'s'; if(st.k==='-'){ st.acc=false; st.flip=false; } }
+    else if(SP.tool==='acc'){ if(st.k==='-'||st.k==='o') st.k='s'; st.acc=!st.acc; }
+    else if(SP.tool==='mute'){ st.k=(st.k==='x')?'-':'x'; st.flip=false; if(st.k==='-') st.acc=false; }
+    else if(SP.tool==='flip'){ if(st.k==='-'||st.k==='o') st.k='s'; st.flip=!st.flip; }
+    else if(SP.tool==='stop'){ st.k=(st.k==='o')?'-':'o'; st.acc=false; st.flip=false; }
+    spChanged(true);
+  });
+  $('spTxt').addEventListener('input',function(){
+    var err=spFromInput(this.value);
+    spSetNote(err,!!err);
+    if(!err) spChanged(true);
+  });
+  $('spTxt').addEventListener('blur',function(){ this.value=spText(); });
+  $('spMode').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; S.strumMode=b.dataset.v; spRender(); markDirty(); });
+  $('spPush').addEventListener('change',function(){ S.strumPush=this.checked; spRender(); markDirty(); });
+  $('spTick').addEventListener('change',function(){ S.strumTick=this.checked; markDirty(); });
+}
 function startDrone(){
   stopDrone(true);
   if(!ac||S.drone==='off') return;
@@ -2146,7 +2486,8 @@ function applyStyle(i){
   var st=STYLES[i];
   if(!st) return;
   var c=curCenter();
-  Object.keys(st.set).forEach(function(k){ S[k]=st.set[k]; });
+  /* your own strum pattern survives a style change: the style's feel waits behind it */
+  Object.keys(st.set).forEach(function(k){ if(k==='feel'&&S.feel==='mine'){ S.strumPrevFeel=st.set.feel; return; } S[k]=st.set[k]; });
   if(st.prog&&st.prog.length){
     S.prog=st.prog.map(function(x){ return {r:pc(S.keyRoot+x[0]),q:x[1],b:x[2]}; });
     S.cur=0; S.sel=0;
@@ -2287,7 +2628,7 @@ function scheduleBass(c,nextC,barInChord,barsTotal,t0,spb){
   });
 }
 
-var sch={next:0,idx:0,bar:0,timer:null,q:[],bq:[],stopAt:0}, pstate={t0:0,dur:0}, rafId=0;
+var sch={next:0,idx:0,bar:0,timer:null,q:[],bq:[],sq:[],stopAt:0}, pstate={t0:0,dur:0}, rafId=0;
 function secPerBar(){ return S.meter*60/S.bpm; }
 function tick(){
   if(!ac||!S.prog.length) return;
@@ -2300,7 +2641,9 @@ function tick(){
       t0=sch.next+b*bar;
       var drop=dropBar(sch.bar);
       if(!drop){
-        if(S.feel==='boogie'){
+        if(S.feel==='mine'){
+          scheduleStrum(c,(b<c.b-1)?c:nextC,t0,spb,sch.bar);
+        } else if(S.feel==='boogie'){
           boogieRiff(c,t0,spb,Math.max(S.swing,0.62));
         } else for(j=0;j<hits.length;j++){
           h=hits[j];
@@ -2343,6 +2686,10 @@ function frame(){
       var be=sch.bq.shift();
       $('dropBadge').hidden=!be.drop;
     }
+    while(sch.sq.length&&sch.sq[0].t<=now+0.015){
+      var se=sch.sq.shift();
+      if(SP.steps[se.i]===se.st) spShowNow(se);
+    }
     if(S.t0) $('sessionInfo').textContent='loop '+(S.loops+1)+'  -  '+clock(now-S.t0);
     var chip=$('strip').querySelector('.chip.on .cfill');
     if(chip&&pstate.dur) chip.style.width=Math.max(0,Math.min(1,(now-pstate.t0)/pstate.dur))*100+'%';
@@ -2361,7 +2708,7 @@ function play(){
     for(var ci=0;ci<S.meter;ci++) clickVoice(t0+ci*spb0,ci===0?0.95:0.6,ci===0);
     t0+=spb0*S.meter;
   }
-  sch.next=t0; sch.idx=S.cur; sch.bar=0; sch.q=[]; sch.bq=[]; sch.stopAt=0;
+  sch.next=t0; sch.idx=S.cur; sch.bar=0; sch.q=[]; sch.bq=[]; sch.sq=[]; sch.stopAt=0;
   S.loops=0; S.t0=a.currentTime;
   setWet(); setTone(); startDrone();
   S.playing=true; setPlayUI();
@@ -2373,7 +2720,7 @@ function stop(){
   S.playing=false; setPlayUI();
   stopDrone(true);
   if(sch.timer){ clearInterval(sch.timer); sch.timer=null; }
-  sch.q=[]; sch.bq=[]; sch.stopAt=0;
+  sch.q=[]; sch.bq=[]; sch.sq=[]; sch.stopAt=0;
   $('dropBadge').hidden=true;
   S.t0=0;
   if(ac){
@@ -2404,6 +2751,7 @@ function setPlayUI(){
   $('play').setAttribute('data-on',S.playing?'true':'false');
   $('playIcon').innerHTML=S.playing?PLAYICON.stop:PLAYICON.play;
   $('playTxt').textContent=S.playing?'Stop':'Play';
+  spNowVis();
 }
 
 /* ---------------- listening ---------------- */
@@ -2600,7 +2948,8 @@ function boardClick(e){
 var SAVE_KEYS=['keyRoot','scaleId','tuningId','dropTune','spell','sys','pent','arpMode','pos','above','below','view',
   'whole','labels','hl','guide','rootHL','flip','palType','prog','bpm','loop','vol','feel','drone','droneVol',
   'inst','btone','kit','drums','bass','swing','countIn','fills','drop','voicing','transKey','strings',
-  'triads','volChords','volBass','volDrums','focus','meter','click','ramp','chordScale'];
+  'triads','volChords','volBass','volDrums','focus','meter','click','ramp','chordScale',
+  'strum','strumDiv','strumMode','strumPush','strumTick','strumPrevFeel'];
 var HASH_MAP={k:'keyRoot',s:'scaleId',t:'tuningId',y:'sys',p:'pos',v:'view',l:'labels',
   h:'hl',b:'bpm',f:'feel',d:'drums',B:'bass',K:'kit',i:'inst',V:'voicing',o:'drone',F:'focus',m:'meter'};
 var NUMKEYS={keyRoot:1,pos:1,bpm:1,meter:1};
@@ -2627,6 +2976,9 @@ function applySnapshot(o){
   if(S.chordScale===true) S.chordScale='mode';
   if(['off','mode','center'].indexOf(S.chordScale)<0) S.chordScale='off';
   if(['auto','sharp','flat'].indexOf(S.spell)<0) S.spell='auto';
+  if(S.strumDiv!==4) S.strumDiv=2;
+  if(S.strumMode!=='along') S.strumMode='hear';
+  if(typeof S.strum!=='string') S.strum=SP_DEFAULT;
   if(OLD_DROPS[S.tuningId]){ S.tuningId=OLD_DROPS[S.tuningId]; S.dropTune=true; }
   if(!TUNINGS[S.tuningId]) S.tuningId='std';
 }
@@ -2646,6 +2998,11 @@ function encodeHash(){
   out.push('w'+Math.round(S.swing*100));
   if(S.dropTune) out.push('x1');
   out.push('g'+S.strings.join(''));
+  /* the strum pattern, one letter a step: D/U strum, X chuck, lower case = accented, - miss, . stop */
+  out.push('S'+S.strumDiv+SP.steps.map(function(st,i){
+    var c=st.k==='-'?'-':st.k==='o'?'.':st.k==='x'?'X':spDir(st,i);
+    return st.acc?c.toLowerCase():c;
+  }).join(''));
   out.push('P'+S.prog.map(function(c){ return c.r+'-'+c.q+'-'+c.b; }).join('.'));
   return out.join('~');
 }
@@ -2659,6 +3016,11 @@ function decodeHash(h){
     if(tag==='w'){ o.swing=(+val||0)/100; continue; }
     if(tag==='x'){ o.dropTune=val==='1'; continue; }
     if(tag==='n'){ o.span=+val||0; continue; } /* old Fret window span, read only to migrate */
+    if(tag==='S'){
+      o.strumDiv=(val.charAt(0)==='4')?4:2;
+      o.strum=val.slice(1).split('').map(function(ch){ return (ch==='-'||ch==='.')?ch:ch.toUpperCase()+(ch!==ch.toUpperCase()?'>':''); }).join(' ');
+      continue;
+    }
     if(tag==='g'){ o.strings=val.split('').map(function(x){ return +x?1:0; }); continue; }
     if(tag==='P'){
       o.prog=val.split('.').map(function(c){
@@ -2705,6 +3067,7 @@ function syncControls(){
   $('swingOut').textContent=S.swing?(S.swing>0.8?'triplet':Math.round(S.swing*100)+'%'):'straight';
   syncSeg('labels',S.labels); syncSeg('highlight',S.hl); syncSeg('palType',S.palType);
   syncSysFields(); renderStringToggles();
+  spLoad(S.strum,S.strumDiv); spRender();
 }
 
 /* ---------------- wiring ---------------- */
@@ -2831,7 +3194,8 @@ function wire(){
     S.pos=S.pos+1; renderBoard();
   });
   $('view').addEventListener('change',function(){ S.view=this.value; renderBoard(); });
-  $('feel').addEventListener('change',function(){ S.feel=this.value; setWet(); });
+  $('feel').addEventListener('change',function(){ S.feel=this.value; setWet(); spRender(); markDirty(); });
+  spWire();
   $('inst').addEventListener('change',function(){ S.inst=this.value; setTone(); });
   $('voicing').addEventListener('change',function(){ S.voicing=this.value; });
   $('btone').addEventListener('change',function(){ S.btone=this.value; });
@@ -2885,7 +3249,16 @@ function wire(){
   });
   $('countIn').addEventListener('change',function(){ S.countIn=this.checked; });
   $('click').addEventListener('change',function(){ S.click=this.checked; });
-  $('meter').addEventListener('change',function(){ S.meter=+this.value; markDirty(); });
+  $('meter').addEventListener('change',function(){
+    var oldN=spN(), keep=SP.steps.map(function(x){ return {k:x.k,acc:x.acc,flip:x.flip}; }), was=spText();
+    S.meter=+this.value;
+    /* going back to the meter you came from, untouched in between, gets the beats that were cut */
+    if(SP.undo&&SP.undo.N===spN()&&SP.undo.after===was) spUse(SP.undo.steps);
+    else spUse(spResize(SP.steps,oldN,spN()));
+    SP.undo={N:oldN,steps:keep,after:spText()};
+    S.strum=spText(); spSetNote(); spRender();
+    markDirty();
+  });
   $('ramp').addEventListener('change',function(){ S.ramp=this.value; markDirty(); });
   $('fills').addEventListener('change',function(){ S.fills=this.checked; });
   $('volChords').addEventListener('input',function(){ S.volChords=+this.value/100; if(chordGain) chordGain.gain.value=S.volChords; });

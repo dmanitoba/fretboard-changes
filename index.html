@@ -172,6 +172,14 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px
 #cof [data-ci]{cursor:pointer}
 #cof [data-ci]:hover .sl{filter:brightness(1.45)}
 .cof .note{align-self:stretch}
+/* hover / focus explanation boxes */
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:30;top:calc(100% + 9px);left:50%;transform:translateX(-50%);
+  width:300px;max-width:78vw;white-space:pre-line;text-align:left;padding:10px 12px;border-radius:9px;background:#0d1015;border:1px solid #3a4150;
+  box-shadow:0 14px 34px -10px #000;color:var(--ink);font:12.5px/1.5 var(--body);letter-spacing:0;text-transform:none;font-weight:400;pointer-events:none}
+.seg [data-tip]:first-child:hover::after,.seg [data-tip]:first-child:focus-visible::after{left:0;transform:none}
+.seg [data-tip]:last-child:hover::after,.seg [data-tip]:last-child:focus-visible::after{left:auto;right:0;transform:none}
+.optnote{flex:1 1 100%;font-size:11.5px;color:var(--faint);margin:2px 0 0;line-height:1.45}
 .foot{color:var(--faint);font-size:11.5px;text-align:center;margin:0}
 .foot b{color:var(--dim);font-weight:500}
 
@@ -392,18 +400,31 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px
               <option value="rand">Rotate target each chord</option>
             </select>
           </div>
+          <div class="optrow"><span class="eyebrow">Scale over chords</span>
+            <div class="seg" id="chordScale" role="group" aria-label="Which scale is lit over each chord">
+              <button data-v="off" aria-pressed="true" data-tip="ONE KEY - the default.&#10;The scale of the key you picked at the top stays lit for the whole progression; only the filled chord tones move. This is how most rock, pop and blues soloing works: one set of notes, aim for the chord tones on the strong beats.">One key</button>
+              <button data-v="mode" aria-pressed="false" data-tip="CHORD'S MODE OF THE KEY.&#10;Still one key, but each chord gets the mode of the key that starts on its root. In E minor: Em = E minor, Am = A dorian, Bm = B phrygian, C = C lydian. For chords that belong to the key the lit notes stay the same - only the name and the root you think from change.&#10;Where it matters: a chord from outside the key. B7 in E minor swaps in B phrygian dominant (the D# that B7 needs); Bb7 in C major gets Bb lydian dominant.">Chord's mode</button>
+              <button data-v="center" aria-pressed="false" data-tip="EACH CHORD IS ITS OWN KEY CENTRE.&#10;Every chord gets its own scale from its own root, as if the song changed key on every chord: minor chords get the minor scale, major chords the major scale, 7 chords mixolydian (a pentatonic or blues key keeps that scale). Em - Am - Dm lights E minor, then A minor, then D minor - the same shape moved over a string each time (watch the G-B jump). CAGED and 3-per-string shapes follow the chord.&#10;Try the Key centres presets.">Own key centre</button>
+            </div>
+            <p class="optnote" id="csNote"></p>
+          </div>
+          <div class="optrow"><span class="eyebrow">Spelling</span>
+            <div class="seg" id="spell" role="group" aria-label="Note spelling">
+              <button data-v="auto" aria-pressed="true" data-tip="AUTO - the default.&#10;Spells notes the way they are written in your key: sharps in sharp keys (E minor: F#), flats in flat keys (D minor: Bb). Notes from outside the key follow the usual habit - in A minor the leading tone is G#, in C major the borrowed chords are Bb, Eb, Ab. Chord notes are spelled from the chord itself, so E7 always reads E G# B D.">Auto</button>
+              <button data-v="sharp" aria-pressed="false" data-tip="SHARPS.&#10;Every black-key note as a sharp: C# D# F# G# A#, whatever the key.">Sharps</button>
+              <button data-v="flat" aria-pressed="false" data-tip="FLATS.&#10;Every black-key note as a flat: Db Eb Gb Ab Bb, whatever the key.">Flats</button>
+            </div>
+          </div>
           <div class="optrow"><span class="eyebrow">Strings</span>
             <div class="seg toggles-seg" id="strings" role="group" aria-label="Strings shown"></div>
             <button id="stringsAll">All on</button>
           </div>
           <div class="toggles">
-            <label class="chk" title="Light a scale chosen for each chord instead of one key scale"><input type="checkbox" id="chordScale"> Scale follows the chord</label>
             <label class="chk"><input type="checkbox" id="triads"> Outline triad shapes</label>
             <label class="chk"><input type="checkbox" id="wholeNeck" checked> Faint dots off-position</label>
             <label class="chk" title="Paint every root of the current chord white so it jumps out (R)"><input type="checkbox" id="rootHL"> Highlight the root</label>
             <label class="chk"><input type="checkbox" id="guide"> Enlarge guide tones (3rd &amp; 7th)</label>
             <label class="chk"><input type="checkbox" id="flip"> Low E on top</label>
-            <label class="chk"><input type="checkbox" id="flats"> Spell with flats</label>
           </div>
         </div>
       </div>
@@ -608,22 +629,26 @@ var SCALES={
   mel     :{n:'Melodic minor',               iv:[0,2,3,5,7,9,11],rel:3, min:true},
   majpent :{n:'Major pentatonic',            iv:[0,2,4,7,9],     rel:0},
   minpent :{n:'Minor pentatonic',            iv:[0,3,5,7,10],    rel:3, min:true},
-  blues   :{n:'Blues',                       iv:[0,3,5,6,7,10],  rel:3, min:true}
+  blues   :{n:'Blues',                       iv:[0,3,5,6,7,10],  rel:3, min:true},
+  /* chord-scale only (Scale follows the chord), not offered as a key */
+  phrdom  :{n:'Phrygian dominant',           iv:[0,1,4,5,7,8,10],rel:5, cs:1},
+  lyddom  :{n:'Lydian dominant',             iv:[0,2,4,6,7,9,10],rel:7, cs:1}
 };
-var SHORT={aeolian:'minor',ionian:'major',dorian:'dorian',phrygian:'phrygian',lydian:'lydian',mixo:'mixolydian',
+var SHORT={phrdom:'phrygian dominant',lyddom:'lydian dominant',aeolian:'minor',ionian:'major',dorian:'dorian',phrygian:'phrygian',lydian:'lydian',mixo:'mixolydian',
   locrian:'locrian',harm:'harmonic minor',mel:'melodic minor',majpent:'major pentatonic',minpent:'minor pentatonic',blues:'blues'};
 
 var TUNINGS={
   std   :{n:'E Standard',  p:[40,45,50,55,59,64]},
-  eb    :{n:'Eb Standard', p:[39,44,49,54,58,63]},
+  eb    :{n:'Eb Standard', p:[39,44,49,54,58,63],fl:1},
   d     :{n:'D Standard',  p:[38,43,48,53,57,62]},
   csharp:{n:'C# Standard', p:[37,42,47,52,56,61]},
-  c     :{n:'C Standard',  p:[36,41,46,51,55,60]},
+  c     :{n:'C Standard',  p:[36,41,46,51,55,60],fl:1},
   dadgad:{n:'DADGAD',      p:[38,45,50,55,57,62],nodrop:true}
 };
 /* every drop tuning is a standard one with the low string down a tone, so
    Drop is a switch on top of the tuning rather than more menu entries */
 var OLD_DROPS={dropd:'std',dropc:'d',dropb:'csharp'};
+var DROPN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function canDrop(){ return !TUNINGS[S.tuningId].nodrop; }
 
 var CH={
@@ -678,6 +703,8 @@ var PRESETS=[
   {g:'12-bar blues',n:'Minor 12-bar',h:'i i i i / iv iv i i / V7 iv i V7 - darker, think Gary Moore',c:[[0,'m7',1],[0,'m7',1],[0,'m7',1],[0,'m7',1],[5,'m7',1],[5,'m7',1],[0,'m7',1],[0,'m7',1],[7,'dom7',1],[5,'m7',1],[0,'m7',1],[7,'dom7',1]]},
   {g:'12-bar blues',n:'Jazz blues',h:'adds the VI7 - ii7 - V7 turnaround at the end',c:[[0,'dom7',1],[5,'dom7',1],[0,'dom7',1],[0,'dom7',1],[5,'dom7',1],[5,'dom7',1],[0,'dom7',1],[9,'dom7',1],[2,'m7',1],[7,'dom7',1],[0,'dom7',1],[7,'dom7',1]]},
   {g:'Other blues',n:'8-bar blues',h:'I I IV IV / I V I V - Key to the Highway shape',c:bars12([0,0,5,5,0,7,0,7],'dom7')},
+  {g:'Key centres',n:'Minor chords up in 4ths',cs:'center',h:'i - iv - bVII - bIII as four minor keys: Em Am Dm Gm in E. Each is the last scale moved over a string',c:[[0,'m',2],[5,'m',2],[10,'m',2],[3,'m',2]]},
+  {g:'Key centres',n:'Major chords up in 4ths',cs:'center',h:'the same drill in major: E A D G in E - one major-scale shape walked across the strings',c:[[0,'maj',2],[5,'maj',2],[10,'maj',2],[3,'maj',2]]},
   {g:'Other blues',n:'I7 - IV7 vamp',h:'two-chord groove - best for just digging into the scale',c:[[0,'dom7',2],[5,'dom7',2]]}
 ];
 
@@ -704,7 +731,7 @@ var STRINGSETS=[[3,4,5],[2,3,4],[1,2,3],[0,1,2]];
 
 /* ---------------- state ---------------- */
 var S={
-  keyRoot:9, scaleId:'aeolian', tuningId:'std', dropTune:false, flats:true, flatsV:1,
+  keyRoot:9, scaleId:'aeolian', tuningId:'std', dropTune:false,
   sys:'caged', pent:false, arpMode:'arp', pos:0, above:false, below:false, view:'15',
   whole:true, labels:'interval', hl:'current', guide:false, rootHL:false, flip:false,
   feel:'quarter', drone:'off', droneVol:0.65, inst:'acoustic', btone:'finger', kit:'acoustic',
@@ -715,7 +742,7 @@ var S={
   palType:'sev',
   prog:[{r:9,q:'m',b:2},{r:4,q:'m',b:2},{r:5,q:'maj7',b:2},{r:2,q:'m',b:2}],
   cur:0, sel:0, pass:0, bpm:84, loop:true, vol:0.7, playing:false,
-  focus:'off', meter:4, click:false, ramp:'off', chordScale:false, pins:[], loops:0, t0:0
+  focus:'off', meter:4, click:false, ramp:'off', chordScale:'off', spell:'auto', pins:[], loops:0, t0:0
 };
 var PLAYICON={play:'<svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path d="M1 1l9 5-9 5z" fill="currentColor"/></svg>',stop:'<svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="1" width="9" height="10" fill="currentColor"/></svg>'};
 var SYSNOTE={
@@ -730,7 +757,45 @@ var SYSNOTE={
 /* ---------------- helpers ---------------- */
 function $(id){ return document.getElementById(id); }
 function pc(m){ return ((m%12)+12)%12; }
-function nm(p){ return (S.flats?NF:NS)[pc(p)]; }
+/* Spelling. Auto spells the key's own notes from its key signature, and a
+   note from outside the key the way it is usually written there: in minor
+   the leading tone and raised 6th sharp, b2 and b5 flat (A minor: G#, F#, Bb,
+   Eb); in major #1 and #4 sharp, b3 b6 b7 flat (C major: C#, F#, Eb, Ab, Bb). */
+var ACC_MAJ=['','#','#','b','#','b','#','','b','#','b','#'],
+    ACC_MIN=['','b','#','b','#','b','b','#','b','#','b','#'],
+    IONIAN_IV=[0,2,4,5,7,9,11], SPC={k:null,t:null};
+function flatKeyAt(tonic,id){
+  var s2=SCALES[id], P=pc(tonic+s2.rel);
+  return !!({5:1,10:1,3:1,8:1,1:1}[P]||(P===6&&s2.min));
+}
+function autoTable(){
+  /* in own-key-centre mode each chord is the key, so it sets the spelling */
+  var T=S.keyRoot, id=S.scaleId, c=S.prog[S.cur], cs;
+  if(S.chordScale==='center'&&c){ cs=centerScaleOf(c); T=cs.root; id=cs.id; }
+  var key=T+':'+id;
+  if(SPC.k===key) return SPC.t;
+  var sl=SCALES[id], P=pc(T+sl.rel), fk=flatKeyAt(T,id), t=[], q;
+  for(q=0;q<12;q++) t.push(IONIAN_IV.indexOf(pc(q-P))>=0?fk:(sl.min?ACC_MIN:ACC_MAJ)[pc(q-T)]==='b');
+  SPC={k:key,t:t};
+  return t;
+}
+function nm(p){ return ((S.spell==='flat'||(S.spell==='auto'&&autoTable()[pc(p)]))?NF:NS)[pc(p)]; }
+/* a key's name as that key would write it (Db major, C# minor, Eb minor) */
+function tonicName(q,id){ return ((S.spell==='flat'||(S.spell==='auto'&&flatKeyAt(q,id)))?NF:NS)[pc(q)]; }
+/* a chord's notes spelled from its own letters (E7 = E G# B D in any key) */
+var LETTERS='CDEFGAB', LETPC=[0,2,4,5,7,9,11], STEPS=[0,1,1,2,2,3,4,4,4,5,6,6];
+function chordNames(c){
+  var iv=CH[c.q].iv, rn=rootName(c), L=LETTERS.indexOf(rn.charAt(0));
+  if(S.spell!=='auto') return iv.map(function(i){ return nm(c.r+i); });
+  return iv.map(function(i){
+    var st=STEPS[i], l, d;
+    if(i===3&&iv.indexOf(4)>=0) st=1;      /* the #9 of a 7#9 */
+    if(i===9&&c.q==='dim7') st=6;          /* the bb7 of a dim7 */
+    l=(L+st)%7; d=pc(c.r+i-LETPC[l]); if(d>6) d-=12;
+    if(d<-1||d>1) return nm(c.r+i);
+    return LETTERS[l]+(d===1?'#':d===-1?'b':'');
+  });
+}
 function sc(){ return SCALES[S.scaleId]; }
 function tun(){
   var p=TUNINGS[S.tuningId].p;
@@ -741,13 +806,42 @@ var CSCALE={maj7:['ionian',0],maj:['ionian',0],six:['ionian',0],add9:['ionian',0
   m7:['dorian',0],m:['dorian',0],m9:['dorian',0],m11:['dorian',0],m6:['dorian',0],
   m7b5:['locrian',0],dim:['locrian',0],dim7:['locrian',0],
   mmaj7:['mel',0],aug:['lydian',0],maj7s5:['lydian',0],five:['mixo',0]};
+/* The scale for one chord, read from the key: of the scales on the chord's
+   root that hold every chord tone, take the one sharing the most notes with
+   the key. A diatonic chord therefore gets its own mode of the key (i ->
+   aeolian, iv -> dorian, v -> phrygian, VI -> lydian...), and a chord from
+   outside the key gets the closest fit (V7 in minor -> phrygian dominant,
+   bVII7 in major -> lydian dominant). CSCALE breaks ties, and is the fallback
+   when nothing holds the chord (dim7, aug). */
+var CS_ORDER=['ionian','mixo','lydian','dorian','aeolian','phrygian','locrian','mel','harm','phrdom','lyddom'];
+/* "Own key centre": every chord is its own key - minor chords get the key's
+   minor scale (or natural minor) from their own root, major chords the major
+   one, 7 chords mixolydian (blues/pentatonic keys keep their scale). */
+var MAJ_OF={aeolian:'ionian',dorian:'ionian',phrygian:'ionian',locrian:'ionian',harm:'ionian',mel:'ionian',minpent:'majpent',blues:'majpent'},
+    MIN_OF={ionian:'aeolian',lydian:'aeolian',mixo:'aeolian',majpent:'minpent'};
+function centerScaleOf(c){
+  var q=c.q, k=S.scaleId, km=!!sc().min, id;
+  if(q==='dim'||q==='m7b5'||q==='dim7') id='locrian';
+  else if(MINQ[q]) id=km?k:(MIN_OF[k]||'aeolian');
+  else if(q==='dom7'||q==='dom9'||q==='dom13'||q==='dom7s9') id=(k==='blues'||k==='minpent')?k:'mixo';
+  else if(q==='five') id=k;
+  else id=km?(MAJ_OF[k]||'ionian'):k;
+  return {id:id,root:pc(c.r)};
+}
 function chordScaleOf(c){
-  var d=CSCALE[c.q]||['mixo',0];
-  return {id:d[0],root:pc(c.r+d[1])};
+  if(S.chordScale==='center') return centerScaleOf(c);
+  var d=CSCALE[c.q]||['mixo',0], keySet=scaleSet(true), tones=CH[c.q].iv, best=null, bs=-1;
+  CS_ORDER.forEach(function(id){
+    var iv=SCALES[id].iv, sc2;
+    if(!tones.every(function(t){ return iv.indexOf(pc(t))>=0; })) return;
+    sc2=iv.filter(function(i){ return keySet[pc(c.r+i)]; }).length*10+(id===d[0]?1:0);
+    if(sc2>bs){ bs=sc2; best=id; }
+  });
+  return {id:best||d[0],root:pc(c.r)};
 }
 function scaleSet(forceKey){
   var r=S.keyRoot, iv=sc().iv, o={}, cs;
-  if(!forceKey&&S.chordScale&&S.prog[S.cur]){
+  if(!forceKey&&S.chordScale!=='off'&&S.prog[S.cur]){
     cs=chordScaleOf(S.prog[S.cur]);
     r=cs.root; iv=SCALES[cs.id].iv;
   }
@@ -755,23 +849,32 @@ function scaleSet(forceKey){
   return o;
 }
 function chTones(c){ return CH[c.q].iv.map(function(i){ return pc(c.r+i); }); }
-function chName(c){ return nm(c.r)+CH[c.q].s; }
+/* a chord root's name; in own-key-centre mode each chord names itself as a key */
+function rootName(c){ return (S.chordScale==='center'&&S.spell==='auto')?tonicName(c.r,centerScaleOf(c).id):nm(c.r); }
+function chName(c){ return rootName(c)+CH[c.q].s; }
 function colorOf(i){ return 'var('+COLORS[i%COLORS.length]+')'; }
 var CMAP={};
 function buildCMap(){ CMAP={}; var i=0; S.prog.forEach(function(c){ var k=c.r+':'+c.q; if(!(k in CMAP)) CMAP[k]=i++; }); }
 function chordColor(c){ if(!c) return 'var(--c1)'; var k=c.r+':'+c.q; return colorOf(k in CMAP?CMAP[k]:0); }
 function cssVar(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function keyName(){ return nm(S.keyRoot)+' '+SHORT[S.scaleId]; }
-function stringLabel(s){ var l=nm(tun()[s]); return s===5?l.toLowerCase():l; }
-function noteList(c){ return chTones(c).map(function(p){ return nm(p); }).join(' '); }
+function tuningNote(p,s){
+  var T=TUNINGS[S.tuningId];
+  if(s===0&&S.dropTune&&canDrop()) return DROPN[pc(p)];
+  return (T.fl?NF:NS)[pc(p)];
+}
+function stringLabel(s){ var l=tuningNote(tun()[s],s); return s===5?l.toLowerCase():l; }
+function noteList(c){ return chordNames(c).join(' '); }
 
 /* ---------------- positions ---------------- */
-function pentSet(){
-  var sl=sc(), base=scaleSet();
-  if(sl.iv.length<=5) return base;
-  var want=sl.min?[0,3,5,7,10]:[0,2,4,7,9], o={}, k=0;
-  want.forEach(function(i){ var q=pc(S.keyRoot+i); if(base[q]){ o[q]=1; k++; } });
-  return k===5?o:base;
+/* Where the position shapes are built from: the key, or in "own key centre"
+   mode the current chord's own key, so the shape moves with the chord. */
+function posCtx(){
+  var c=S.prog[S.cur], cs, o={}, r={root:S.keyRoot,sl:sc()};
+  if(S.chordScale==='center'&&c){ cs=chordScaleOf(c); r={root:cs.root,sl:SCALES[cs.id]}; }
+  r.sl.iv.forEach(function(i){ o[pc(r.root+i)]=1; });
+  r.set=o;
+  return r;
 }
 function nextScalePitch(p,set){ var q=p+1,g=0; while(!set[pc(q)]&&g<24){q++;g++;} return q; }
 
@@ -790,15 +893,15 @@ function npsShape(startPitch,per,set){
 }
 
 function pentDegrees(){
-  var sl=sc();
+  var X=posCtx(), sl=X.sl;
   if(sl.iv.length<=5) return sl.iv.slice();
-  var want=sl.min?[0,3,5,7,10]:[0,2,4,7,9], base=scaleSet(true), ok=[];
-  want.forEach(function(i){ if(base[pc(S.keyRoot+i)]) ok.push(i); });
+  var want=sl.min?[0,3,5,7,10]:[0,2,4,7,9], base=X.set, ok=[];
+  want.forEach(function(i){ if(base[pc(X.root+i)]) ok.push(i); });
   return ok.length===5?ok:sl.iv.slice();
 }
 function pentBoxes(){
-  var degs=pentDegrees(), use={}, t=tun(), out=[], seen={}, f, sh, key;
-  degs.forEach(function(i){ use[pc(S.keyRoot+i)]=1; });
+  var degs=pentDegrees(), use={}, t=tun(), out=[], seen={}, f, sh, key, R=posCtx().root;
+  degs.forEach(function(i){ use[pc(R+i)]=1; });
   for(f=0;f<=15;f++){
     if(!use[pc(t[0]+f)]) continue;
     sh=npsShape(t[0]+f,2,use);
@@ -806,14 +909,14 @@ function pentBoxes(){
     key=sh.frets[0]+':'+sh.frets[1];
     if(seen[key]) continue;
     seen[key]=1;
-    sh.no=degs.indexOf(pc(t[0]+f-S.keyRoot))+1;
+    sh.no=degs.indexOf(pc(t[0]+f-R))+1;
     out.push(sh);
   }
   out.sort(function(a,b){ return a.frets[0]-b.frets[0]; });
   return out;
 }
 function cagedLetters(){
-  var parent=pc(S.keyRoot+sc().rel), g=pc(parent-pc(tun()[1])),
+  var X=posCtx(), parent=pc(X.root+X.sl.rel), g=pc(parent-pc(tun()[1])),
       defs=[['C',-3],['A',-1],['G',2],['E',4],['D',6]], out=[], k;
   for(k=-1;k<=2;k++) defs.forEach(function(d){ out.push({l:d[0],lo:g+d[1]+12*k}); });
   return out;
@@ -996,7 +1099,7 @@ function buildGuide(force){
   return steps;
 }
 function positions(){
-  var set=scaleSet(), t=tun(), out=[], f, sh;
+  var X=posCtx(), set=X.set, t=tun(), out=[], f, sh;
   if(S.sys==='neck'){
     return [{name:'Whole neck',sub:'the scale on every fret, 0-'+FRETS,frets:[0,FRETS],cells:null,bare:true}];
   }
@@ -1017,10 +1120,10 @@ function positions(){
   var seenF={}, k2=0;
   for(f=0;f<=15;f++){
     if(!set[pc(t[0]+f)]) continue;
-    sh=npsShape(t[0]+f,sc().iv.length>=6?3:2,set);
+    sh=npsShape(t[0]+f,X.sl.iv.length>=6?3:2,set);
     if(!sh||seenF[sh.frets[0]+':'+sh.frets[1]]) continue;
     seenF[sh.frets[0]+':'+sh.frets[1]]=1;
-    out.push({name:'Shape '+(++k2),sub:'frets '+sh.frets[0]+'-'+sh.frets[1]+' - from the '+DEGN[pc(t[0]+f-S.keyRoot)],frets:sh.frets,cells:sh.cells});
+    out.push({name:'Shape '+(++k2),sub:'frets '+sh.frets[0]+'-'+sh.frets[1]+' - from the '+DEGN[pc(t[0]+f-X.root)],frets:sh.frets,cells:sh.cells});
   }
   if(!out.length) out.push({name:'Pos 0',sub:'frets 0-4',frets:[0,4],cells:null});
   return out;
@@ -1233,6 +1336,8 @@ function renderBoard(){
   }
   dots.sort(function(x1,x2){ return x1.tier-x2.tier; });
 
+  var curNm={};
+  if(curC) chordNames(curC).forEach(function(n2,j){ if(curSet[pc(curC.r+CH[curC.q].iv[j])]) curNm[pc(curC.r+CH[curC.q].iv[j])]=n2; });
   var foc=focusIv(), hlRoot=drill?pc(drill.root):(curC?pc(curC.r):S.keyRoot);
   dots.forEach(function(d){
     var cx=cxOf(d.f), cy=rowY(d.s), filled=d.cols.length>0, sop=S.strings[d.s]?1:0.13, dimF=1;
@@ -1276,7 +1381,7 @@ function renderBoard(){
     }
     var mode=drill?'both':S.labels;
     if(mode!=='off'){
-      var noteTxt=nm(d.p), ivTxt=(S.hl==='all'&&!drill)?DEGN[d.deg]:IVN[giv];
+      var noteTxt=(!drill&&curNm[d.p])||nm(d.p), ivTxt=(S.hl==='all'&&!drill)?DEGN[d.deg]:IVN[giv];
       var fill=filled?'#07171b':(d.ghost?'var(--ink)':'var(--dim)');
       var base=(d.tier===3?14:d.tier===2?13:11);
       if(mode==='both'){
@@ -1366,7 +1471,7 @@ function renderStatus(){
   buildCMap();
   var c=S.prog[S.cur];
   var litName=keyName(), litRoot=S.keyRoot, litIv=sc().iv, cs2;
-  if(S.chordScale&&c){
+  if(S.chordScale!=='off'&&c){
     cs2=chordScaleOf(c);
     litRoot=cs2.root; litIv=SCALES[cs2.id].iv;
     litName=nm(litRoot)+' '+SHORT[cs2.id]+' (over '+chName(c)+')';
@@ -1374,12 +1479,12 @@ function renderStatus(){
   var html='<span><span class="swatch" style="background:var(--scale)"></span>Lit: <b>'+esc(litName)+'</b> '+
     '<span class="pcs">'+litIv.map(function(i){ return nm(litRoot+i); }).join(' ')+'</span></span>';
   if(c){
-    var tones=chTones(c), set=scaleSet();
+    var tones=chTones(c), set=scaleSet(), cn=chordNames(c);
     html+='<span><span class="swatch" style="background:'+chordColor(c)+'"></span>'+
       (S.hl==='all'?'All chords lit - on ':'Highlighting: ')+'<b>'+esc(chName(c))+'</b> '+
-      '<span class="pcs">'+tones.map(function(p,j){ return nm(p)+'('+IVN[pc(p-c.r)]+')'+(set[p]?'':'*'); }).join(' ')+'</span></span>';
+      '<span class="pcs">'+tones.map(function(p,j){ return cn[j]+'('+IVN[pc(p-c.r)]+')'+(set[p]?'':'*'); }).join(' ')+'</span></span>';
     var out=tones.filter(function(p){ return !set[p]; });
-    if(out.length) html+='<span style="color:var(--warn)">* '+out.map(function(p){return nm(p);}).join(', ')+' sits outside the key</span>';
+    if(out.length) html+='<span style="color:var(--warn)">* '+out.map(function(p){return cn[tones.indexOf(p)];}).join(', ')+' sits outside the key</span>';
     if(S.focus!=='off') html+='<span style="color:var(--accent)">'+esc(focusLabel())+'</span>';
   }
   $('status').innerHTML=html;
@@ -1581,7 +1686,7 @@ function renderDrill(){
   }
   $('drillReveal').disabled=false;
   var low=['the root','the 3rd','the 5th'][it.inv];
-  var tones=CH[it.q].iv.map(function(i){ return nm(it.root+i); }).join(' ');
+  var tones=chordNames({r:it.root,q:it.q}).join(' ');
   $('drillPrompt').innerHTML=
     '<span class="big">'+esc(nm(it.root)+CH[it.q].s)+'</span>'+
     '<span class="sub"><b>'+esc(INVNAME[it.inv])+'</b> - lowest note is '+esc(low)+'</span>'+
@@ -2230,7 +2335,7 @@ function frame(){
           applyRamp();
         }
         scoreChange(S.prog[e.i]);
-        S.cur=e.i; S.sel=e.i;
+        setCur(e.i); S.sel=e.i;
         renderBoard(); renderStatus(); renderLegend(); renderStrip();
       }
     }
@@ -2492,7 +2597,7 @@ function boardClick(e){
 }
 
 /* ---------------- persistence ---------------- */
-var SAVE_KEYS=['keyRoot','scaleId','tuningId','dropTune','flats','flatsV','sys','pent','arpMode','pos','above','below','view',
+var SAVE_KEYS=['keyRoot','scaleId','tuningId','dropTune','spell','sys','pent','arpMode','pos','above','below','view',
   'whole','labels','hl','guide','rootHL','flip','palType','prog','bpm','loop','vol','feel','drone','droneVol',
   'inst','btone','kit','drums','bass','swing','countIn','fills','drop','voicing','transKey','strings',
   'triads','volChords','volBass','volDrums','focus','meter','click','ramp','chordScale'];
@@ -2518,9 +2623,10 @@ function applySnapshot(o){
   if(S.sys==='box'){ S.sys='caged'; S.pent=true; }
   if(['neck','caged','nps','arp','path','guide'].indexOf(S.sys)<0) S.sys='caged';
   if(isArpSys(S.sys)) S.arpMode=S.sys;
-  /* flats used to be re-picked from the key on every key change, so a saved
-     false was never a choice; from flatsV 1 it is the user's own setting */
-  if(!o.flatsV){ S.flats=true; S.flatsV=1; }
+  /* Scale follows the chord was a checkbox before it had three settings */
+  if(S.chordScale===true) S.chordScale='mode';
+  if(['off','mode','center'].indexOf(S.chordScale)<0) S.chordScale='off';
+  if(['auto','sharp','flat'].indexOf(S.spell)<0) S.spell='auto';
   if(OLD_DROPS[S.tuningId]){ S.tuningId=OLD_DROPS[S.tuningId]; S.dropTune=true; }
   if(!TUNINGS[S.tuningId]) S.tuningId='std';
 }
@@ -2586,12 +2692,12 @@ function syncControls(){
   if($('focus')) set('focus',S.focus);
   if($('meter')) set('meter',S.meter);
   if($('ramp')) set('ramp',S.ramp);
-  chk('loop',S.loop); chk('countIn',S.countIn); chk('fills',S.fills); chk('flats',S.flats);
+  chk('loop',S.loop); chk('countIn',S.countIn); chk('fills',S.fills);
   chk('wholeNeck',S.whole); chk('guide',S.guide); chk('flip',S.flip); chk('triads',S.triads);
   chk('rootHL',S.rootHL); chk('pent',S.pent);
   chk('showAbove',S.above); chk('showBelow',S.below); chk('transKey',S.transKey);
   if($('click')) chk('click',S.click);
-  if($('chordScale')) chk('chordScale',S.chordScale);
+  syncSeg('chordScale',S.chordScale); syncSeg('spell',S.spell); syncCsNote();
   set('vol',Math.round(S.vol*100)); set('volChords',Math.round(S.volChords*100));
   set('volBass',Math.round(S.volBass*100)); set('volDrums',Math.round(S.volDrums*100));
   set('droneVol',Math.round(S.droneVol*100));
@@ -2605,10 +2711,21 @@ function syncControls(){
 function opts(el,arr){ el.innerHTML=arr.map(function(o){ return '<option value="'+o[0]+'"'+(o[2]?' selected':'')+'>'+esc(o[1])+'</option>'; }).join(''); }
 function fillKeySelects(){
   var r=[],i;
-  for(i=0;i<12;i++) r.push([i,nm(i),i===S.keyRoot]);
+  for(i=0;i<12;i++) r.push([i,tonicName(i,S.scaleId),i===S.keyRoot]);
   opts($('keyRoot'),r);
   var r2=[]; for(i=0;i<12;i++) r2.push([i,nm(i),i===S.keyRoot]);
   opts($('cRoot'),r2);
+}
+var CSNOTE={off:'One key: the key\'s scale stays lit for the whole progression.',
+  mode:'Chord\'s mode: each chord gets its mode of the key - the same notes for chords in the key, the right swap for chords outside it.',
+  center:'Own key centre: every chord lights its own scale from its own root, and the shape moves with it.'};
+function syncCsNote(){ $('csNote').textContent=CSNOTE[S.chordScale]+' Hover a button for the full story.'; }
+/* the chord changed: in own-key-centre mode the shapes are rebuilt for the
+   new chord, so stay near the same frets rather than the same list index */
+function setCur(i){
+  var c=(S.chordScale==='center'&&S.sys!=='path'&&S.sys!=='guide')?curCenter():null;
+  S.cur=i;
+  if(c!==null) repos(c);
 }
 function curCenter(){ var m=activeMasks(); return (m.active.frets[0]+m.active.frets[1])/2; }
 function repos(c){
@@ -2619,14 +2736,14 @@ function repos(c){
 function initSelects(){
   fillKeySelects();
   var modeKeys=[], otherKeys=[];
-  Object.keys(SCALES).forEach(function(k){ (SCALES[k].mode?modeKeys:otherKeys).push(k); });
+  Object.keys(SCALES).forEach(function(k){ if(!SCALES[k].cs) (SCALES[k].mode?modeKeys:otherKeys).push(k); });
   function sop(k){ return '<option value="'+k+'"'+(k===S.scaleId?' selected':'')+'>'+esc(SCALES[k].n)+'</option>'; }
   $('scale').innerHTML='<optgroup label="Modes of the major scale">'+modeKeys.map(sop).join('')+
     '</optgroup><optgroup label="Other scales">'+otherKeys.map(sop).join('')+'</optgroup>';
   opts($('drillSet'),STRINGSETS.map(function(ss,i){
     return [i,[ss[2],ss[1],ss[0]].map(stringLabel).join(' ')+'  (strings '+(6-ss[2])+'-'+(6-ss[1])+'-'+(6-ss[0])+')',i===S.drill.set];
   }));
-  opts($('tuning'),Object.keys(TUNINGS).map(function(k){ return [k,TUNINGS[k].n+' ('+TUNINGS[k].p.map(function(p){return nm(p);}).join(' ')+')',k===S.tuningId]; }));
+  opts($('tuning'),Object.keys(TUNINGS).map(function(k){ return [k,TUNINGS[k].n+' ('+TUNINGS[k].p.map(function(p){return (TUNINGS[k].fl?NF:NS)[pc(p)];}).join(' ')+')',k===S.tuningId]; }));
   opts($('cQual'),Object.keys(CH).map(function(k){ return [k,(CH[k].s||'major')+(CH[k].s?'':''),k==='maj']; }));
   var sg={}, sorder=[];
   STYLES.forEach(function(st,i){ if(!sg[st.g]){ sg[st.g]=[]; sorder.push(st.g); } sg[st.g].push([i,st.n]); });
@@ -2667,10 +2784,10 @@ function wire(){
       d=pc(S.keyRoot-old);
       S.prog.forEach(function(ch){ ch.r=pc(ch.r+d); });
     }
-    repos(c); renderAll(); if(S.playing) startDrone();
+    fillKeySelects(); repos(c); renderAll(); if(S.playing) startDrone();
   });
   $('transKey').addEventListener('change',function(){ S.transKey=this.checked; });
-  $('scale').addEventListener('change',function(){ var c=curCenter(); S.scaleId=this.value; repos(c); renderAll(); });
+  $('scale').addEventListener('change',function(){ var c=curCenter(); S.scaleId=this.value; fillKeySelects(); repos(c); renderAll(); });
   $('tuning').addEventListener('change',function(){ var c=curCenter(); S.tuningId=this.value; tuningChanged(c); });
   $('dropTune').addEventListener('change',function(){ var c=curCenter(); S.dropTune=this.checked; tuningChanged(c); });
   function setSys(v){
@@ -2724,7 +2841,8 @@ function wire(){
   $('micBtn').addEventListener('click',function(){ if(mic.on) stopMic(); else startMic(); });
   $('fb').addEventListener('click',boardClick);
   $('focus').addEventListener('change',function(){ S.focus=this.value; renderBoard(); renderStatus(); });
-  $('chordScale').addEventListener('change',function(){ S.chordScale=this.checked; renderAll(); });
+  seg('chordScale','chordScale',function(){ var c=curCenter(); repos(c); syncCsNote(); renderAll(); });
+  seg('spell','spell',function(){ fillKeySelects(); initSelects(); syncDrop(); renderAll(); });
   $('micReset').addEventListener('click',function(){ mic.hist=[]; mic.changes=[]; micStats(); });
   $('slotSave').addEventListener('click',function(){
     var nm2=($('slotName').value||'').trim();
@@ -2791,11 +2909,10 @@ function wire(){
   [['showAbove','above'],['showBelow','below'],['wholeNeck','whole'],['guide','guide'],['flip','flip']].forEach(function(p){
     $(p[0]).addEventListener('change',function(){ S[p[1]]=this.checked; renderBoard(); renderLegend(); });
   });
-  $('flats').addEventListener('change',function(){ S.flats=this.checked; fillKeySelects(); initSelects(); syncDrop(); renderAll(); });
 
   $('strip').addEventListener('click',function(e){
     var b=e.target.closest('.chip'); if(!b) return;
-    S.cur=+b.dataset.i; S.sel=S.cur;
+    setCur(+b.dataset.i); S.sel=S.cur;
     renderBoard(); renderStatus(); renderLegend(); renderStrip();
   });
   $('diatonic').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) addChord(b.dataset.r,b.dataset.q); });
@@ -2804,7 +2921,9 @@ function wire(){
   $('presetGo').addEventListener('click',function(){
     var p=PRESETS[+$('preset').value]; if(!p) return;
     S.prog=p.c.map(function(x){ return {r:pc(S.keyRoot+x[0]),q:x[1],b:x[2]}; });
-    S.cur=0; S.sel=0; if(S.playing){ stop(); play(); }
+    S.cur=0; S.sel=0;
+    if(p.cs){ S.chordScale=p.cs; syncSeg('chordScale',S.chordScale); syncCsNote(); repos(curCenter()); }
+    if(S.playing){ stop(); play(); }
     renderAll();
   });
   $('barsUp').addEventListener('click',function(){ var c=S.prog[S.sel]; if(c&&c.b<8){ c.b++; renderStrip(); } });
@@ -2834,7 +2953,7 @@ function wire(){
     if(k==='ArrowRight'||k==='ArrowLeft'){
       if(!S.prog.length) return;
       e.preventDefault();
-      S.cur=(S.cur+(k==='ArrowRight'?1:S.prog.length-1))%S.prog.length; S.sel=S.cur;
+      setCur((S.cur+(k==='ArrowRight'?1:S.prog.length-1))%S.prog.length); S.sel=S.cur;
       renderBoard(); renderStatus(); renderLegend(); renderStrip(); return;
     }
     if(k==='ArrowUp'||k==='ArrowDown'){
@@ -2858,7 +2977,7 @@ function wire(){
 }
 function syncDrop(){
   var p=TUNINGS[S.tuningId].p;
-  $('dropLbl').textContent='Drop '+['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][pc(p[0]-2)];
+  $('dropLbl').textContent='Drop '+DROPN[pc(p[0]-2)];
   $('dropTune').disabled=!canDrop();
   $('dropFld').style.opacity=canDrop()?'':'0.4';
 }
@@ -2875,7 +2994,6 @@ function syncSysFields(){
   $('nbrFld').hidden=(S.sys==='arp'||S.sys==='neck');
   syncSeg('posSys',isArpSys(S.sys)?'arp':S.sys);
   if(isArpSys(S.sys)) syncSeg('arpMode',S.sys);
-  if($('chordScale')) $('chordScale').parentNode.hidden=false;
 }
 function syncSeg(id,v){
   Array.prototype.forEach.call($(id).querySelectorAll('button'),function(b){ b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'); });
